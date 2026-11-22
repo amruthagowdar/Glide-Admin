@@ -19,6 +19,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Zap,
+  UserCheck,
+  Undo2,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useAuth } from '../../contexts/AuthContext';
@@ -31,11 +33,13 @@ interface SidebarProps {
 
 const navItems = [
   { label: 'Dashboard', icon: LayoutDashboard, to: '/' },
+  { label: 'Customers', icon: UserCheck, to: '/customers' },
   { label: 'Companies', icon: Building2, to: '/companies' },
   { label: 'Drivers', icon: Users, to: '/drivers' },
   { label: 'Vehicles', icon: Car, to: '/vehicles' },
   { label: 'Trips', icon: Route, to: '/trips' },
   { label: 'Payments', icon: CreditCard, to: '/payments' },
+  { label: 'Refunds', icon: Undo2, to: '/refunds' },
   { label: 'Wallets', icon: Wallet, to: '/wallets' },
   { label: 'Commission', icon: Percent, to: '/commission' },
   { label: 'Payables', icon: DollarSign, to: '/payables' },

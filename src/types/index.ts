@@ -246,6 +246,49 @@ export interface PaginatedResponse<T> {
   totalPages: number;
 }
 
+export interface Customer {
+  id: string;
+  userId: string;
+  name: string;
+  phone: string;
+  email: string;
+  avatarUrl?: string;
+  rating?: string;
+  totalRides: number;
+  isActive: boolean;
+  createdAt: string;
+  trips?: Trip[];
+  payments?: Payment[];
+  refunds?: Refund[];
+}
+
+export interface Refund {
+  id: string;
+  paymentId?: string;
+  tripId: string;
+  tripNo?: string;
+  customerId?: string;
+  customerName?: string;
+  customerPhone?: string;
+  customerEmail?: string;
+  amount: string;
+  status: 'REFUND_PENDING' | 'REFUND_PROCESSING' | 'REFUNDED' | 'REFUND_FAILED';
+  gatewayRefundId?: string;
+  reason?: string;
+  createdAt: string;
+}
+
+export interface CustomerMetrics {
+  totalCustomers: number;
+  activeCustomers: number;
+  totalCustomerBookings: number;
+  customerRevenue: number;
+  completedTrips: number;
+  cancelledTrips: number;
+  totalRefunds: number;
+  totalRefundAmount: number;
+}
+
 export interface ApiError {
   message: string;
   code?: string;

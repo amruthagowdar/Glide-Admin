@@ -226,6 +226,19 @@ export const adminApi = {
   getSettings: () => api.get('/admin/settings'),
   updateSetting: (key: string, data: Record<string, unknown>) =>
     api.patch(`/admin/settings/${key}`, data),
+
+  // Customers
+  getCustomers: (params?: Record<string, unknown>) =>
+    api.get('/admin/customers', { params }),
+  getCustomer: (id: string) => api.get(`/admin/customers/${id}`),
+  updateCustomerStatus: (id: string, isActive: boolean) =>
+    api.patch(`/admin/customers/${id}/status`, { isActive }),
+  getCustomerMetrics: () => api.get('/admin/customers/metrics/summary'),
+
+  // Refunds
+  getRefunds: (params?: Record<string, unknown>) =>
+    api.get('/admin/refunds', { params }),
+  processRefund: (id: string) => api.post(`/admin/refunds/${id}/process`),
 };
 
 export default api;

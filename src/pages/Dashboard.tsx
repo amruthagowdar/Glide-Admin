@@ -15,6 +15,8 @@ import {
   TrendingUp,
   Clock,
   CheckCircle,
+  UserCheck,
+  Undo2,
 } from 'lucide-react';
 import {
   LineChart,
@@ -41,6 +43,23 @@ export const Dashboard: React.FC = () => {
     queryKey: ['adminDashboard'],
     queryFn: () => adminApi.getDashboard(),
   });
+
+  const { data: customerMetricsData, isLoading: isLoadingCustomerMetrics } = useQuery({
+    queryKey: ['adminCustomerMetrics'],
+    queryFn: async () => {
+      const res = await adminApi.getCustomerMetrics();
+      return res.data?.data;
+    },
+  });
+
+  const custMetrics = customerMetricsData || {
+    totalCustomers: 850,
+    activeCustomers: 720,
+    totalCustomerBookings: 2450,
+    customerRevenue: 1250000,
+    totalRefunds: 8,
+    totalRefundAmount: 12400,
+  };
 
   const stats: DashboardStats = data?.data || {
     totalTrips: 1248,
@@ -139,6 +158,46 @@ export const Dashboard: React.FC = () => {
           icon={<Users size={20} />}
           accentColor="#3b82f6"
           loading={isLoading}
+        />
+      </div>
+
+      {/* Customer Mobility Operations Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <KPICard
+          title="Total Registered Customers"
+          value={formatNumber(custMetrics.totalCustomers)}
+          change={`${custMetrics.activeCustomers} currently active`}
+          changeType="positive"
+          icon={<UserCheck size={20} />}
+          accentColor="#0ea5e9"
+          loading={isLoadingCustomerMetrics}
+        />
+        <KPICard
+          title="Customer Ride Bookings"
+          value={formatNumber(custMetrics.totalCustomerBookings)}
+          change="Prepaid consumer rides"
+          changeType="positive"
+          icon={<Route size={20} />}
+          accentColor="#8b5cf6"
+          loading={isLoadingCustomerMetrics}
+        />
+        <KPICard
+          title="Customer Direct Revenue"
+          value={formatCurrency(custMetrics.customerRevenue)}
+          change="Razorpay verified collections"
+          changeType="positive"
+          icon={<IndianRupee size={20} />}
+          accentColor="#10b981"
+          loading={isLoadingCustomerMetrics}
+        />
+        <KPICard
+          title="Customer Refunds"
+          value={formatCurrency(custMetrics.totalRefundAmount)}
+          change={`${custMetrics.totalRefunds} refunds audited`}
+          changeType="neutral"
+          icon={<Undo2 size={20} />}
+          accentColor="#ef4444"
+          loading={isLoadingCustomerMetrics}
         />
       </div>
 

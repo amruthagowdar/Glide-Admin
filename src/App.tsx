@@ -7,6 +7,8 @@ import { LoadingSpinner } from './components/ui/LoadingSpinner';
 // Pages
 import { Login } from './pages/Login';
 import { Dashboard } from './pages/Dashboard';
+import { Customers } from './pages/Customers';
+import { Refunds } from './pages/Refunds';
 import { Companies } from './pages/Companies';
 import { Drivers } from './pages/Drivers';
 import { Vehicles } from './pages/Vehicles';
@@ -55,11 +57,13 @@ export const App: React.FC = () => {
             }
           >
             <Route index element={<Dashboard />} />
+            <Route path="customers" element={<Customers />} />
             <Route path="companies" element={<Companies />} />
             <Route path="drivers" element={<Drivers />} />
             <Route path="vehicles" element={<Vehicles />} />
             <Route path="trips" element={<Trips />} />
             <Route path="payments" element={<Payments />} />
+            <Route path="refunds" element={<Refunds />} />
             <Route path="wallets" element={<Wallets />} />
             <Route path="commission" element={<CommissionPage />} />
             <Route path="payables" element={<Payables />} />
