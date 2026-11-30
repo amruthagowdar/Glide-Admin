@@ -42,41 +42,8 @@ export const CommissionPage: React.FC = () => {
     },
   });
 
-  const commissions: Commission[] = commissionsData?.data?.data || [
-    {
-      id: 'c1',
-      tripId: 't1',
-      tripNo: 'TRP-10021',
-      companyName: 'Apex Logistics & Transport',
-      rate: 10,
-      amount: 185,
-      createdAt: '2026-11-22T08:00:00Z',
-    },
-    {
-      id: 'c2',
-      tripId: 't2',
-      tripNo: 'TRP-10022',
-      companyName: 'Blue Dart Fleet Partners',
-      rate: 10,
-      amount: 520,
-      createdAt: '2026-11-22T09:30:00Z',
-    },
-    {
-      id: 'c3',
-      tripId: 't3',
-      tripNo: 'TRP-10023',
-      companyName: 'Apex Logistics & Transport',
-      rate: 10,
-      amount: 310,
-      createdAt: '2026-11-22T11:00:00Z',
-    },
-  ];
-
-  const rateHistory = historyData?.data?.data || [
-    { id: '1', rate: 10, changedBy: 'admin@chalo.com', reason: 'Initial launch rate', date: '2026-01-01' },
-    { id: '2', rate: 12, changedBy: 'superadmin@chalo.com', reason: 'Holiday surcharge review', date: '2026-04-15' },
-    { id: '3', rate: 10, changedBy: 'superadmin@chalo.com', reason: 'Standardized tier rate', date: '2026-06-01' },
-  ];
+  const commissions: Commission[] = commissionsData?.data?.data || [];
+  const rateHistory = historyData?.data?.data || [];
 
   const columns: Column<Commission>[] = [
     {

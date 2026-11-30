@@ -36,31 +36,10 @@ export const Reports: React.FC = () => {
     enabled: activeTab === 'drivers',
   });
 
-  // Sample data fallback
-  const tripReports = tripReportsData?.data?.data || [
-    { period: '2026-11-22', totalTrips: 45, racTrips: 22, emergencyTrips: 8, outstationTrips: 11, packageTrips: 4, grossFare: 98500 },
-    { period: '2026-11-21', totalTrips: 52, racTrips: 28, emergencyTrips: 5, outstationTrips: 14, packageTrips: 5, grossFare: 114200 },
-    { period: '2026-11-20', totalTrips: 38, racTrips: 19, emergencyTrips: 6, outstationTrips: 9, packageTrips: 4, grossFare: 84000 },
-    { period: '2026-11-19', totalTrips: 41, racTrips: 20, emergencyTrips: 7, outstationTrips: 10, packageTrips: 4, grossFare: 91500 },
-  ];
-
-  const financialReports = financialData?.data?.data || [
-    { period: 'Week 47 (Nov 2026)', grossVolume: 420000, commissionEarned: 42000, driverPayables: 378000, payoutsSettled: 350000, pendingPayouts: 28000 },
-    { period: 'Week 46 (Nov 2026)', grossVolume: 395000, commissionEarned: 39500, driverPayables: 355500, payoutsSettled: 355500, pendingPayouts: 0 },
-    { period: 'Week 45 (Nov 2026)', grossVolume: 380000, commissionEarned: 38000, driverPayables: 342000, payoutsSettled: 342000, pendingPayouts: 0 },
-  ];
-
-  const vendorReports = vendorData?.data?.data || [
-    { vendorName: 'Apex Logistics & Transport', vendorCode: 'APEX', totalTrips: 432, totalVolume: 1250000, commissionContributed: 125000, walletBalance: 125000 },
-    { vendorName: 'Blue Dart Fleet Partners', vendorCode: 'BLUED', totalTrips: 650, totalVolume: 1840000, commissionContributed: 184000, walletBalance: 84000 },
-    { vendorName: 'Metro City Cabs', vendorCode: 'METRO', totalTrips: 128, totalVolume: 340000, commissionContributed: 34000, walletBalance: 4200 },
-  ];
-
-  const driverReports = driverData?.data?.data || [
-    { driverName: 'Rajesh Kumar Verma', phone: '+91 98765 12345', company: 'Apex Logistics', tripsDone: 142, totalEarned: 84500, paidOut: 81710, payable: 2790 },
-    { driverName: 'Sunil Sharma', phone: '+91 98111 88990', company: 'Blue Dart Fleet', tripsDone: 88, totalEarned: 52400, paidOut: 47720, payable: 4680 },
-    { driverName: 'Mohammed Rafi', phone: '+91 97456 33221', company: 'Metro Cabs', tripsDone: 34, totalEarned: 19800, paidOut: 19800, payable: 0 },
-  ];
+  const tripReports = tripReportsData?.data?.data || [];
+  const financialReports = financialData?.data?.data || [];
+  const vendorReports = vendorData?.data?.data || [];
+  const driverReports = driverData?.data?.data || [];
 
   const handleExport = () => {
     let dataset: any[] = [];

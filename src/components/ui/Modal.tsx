@@ -55,7 +55,7 @@ export const Modal: React.FC<ModalProps> = ({
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
       <div
         className={cn(
-          'relative bg-white rounded-xl shadow-lg w-full flex flex-col max-h-[90vh]',
+          'relative bg-white rounded-2xl shadow-2xl border border-slate-100 w-full flex flex-col max-h-[90vh]',
           sizeClasses[size]
         )}
         style={{ animation: 'slideUp 0.2s ease' }}

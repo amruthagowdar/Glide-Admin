@@ -49,45 +49,8 @@ export const Vehicles: React.FC = () => {
       }),
   });
 
-  const vehicles: Vehicle[] = data?.data?.data || [
-    {
-      id: 'v1',
-      registrationNo: 'DL-01-AB-1234',
-      type: 'Sedan',
-      model: 'Maruti Suzuki Dzire',
-      capacity: 4,
-      companyId: '1',
-      companyName: 'Apex Logistics & Transport',
-      isActive: true,
-      createdAt: '2026-02-01',
-      driver: { id: 'd1', name: 'Rajesh Kumar Verma' },
-    },
-    {
-      id: 'v2',
-      registrationNo: 'MH-02-XY-9081',
-      type: 'SUV',
-      model: 'Toyota Innova Crysta',
-      capacity: 6,
-      companyId: '2',
-      companyName: 'Blue Dart Fleet Partners',
-      isActive: true,
-      createdAt: '2026-03-15',
-      driver: { id: 'd2', name: 'Sunil Sharma' },
-    },
-    {
-      id: 'v3',
-      registrationNo: 'KA-05-MM-4421',
-      type: 'Hatchback',
-      model: 'Hyundai Grand i10',
-      capacity: 4,
-      companyId: '3',
-      companyName: 'Metro City Cabs',
-      isActive: false,
-      createdAt: '2026-04-10',
-    },
-  ];
-
-  const total = data?.data?.total || vehicles.length;
+  const vehicles: Vehicle[] = data?.data?.data || [];
+  const total = data?.data?.total || 0;
   const totalPages = data?.data?.totalPages || 1;
 
   const createMutation = useMutation({
@@ -391,10 +354,7 @@ export const Vehicles: React.FC = () => {
                 <option key={c.id} value={c.id}>
                   {c.name} ({c.code})
                 </option>
-              )) || [
-                <option key="1" value="1">Apex Logistics & Transport</option>,
-                <option key="2" value="2">Blue Dart Fleet Partners</option>,
-              ]}
+              ))}
             </select>
           </div>
         </div>
@@ -447,10 +407,7 @@ export const Vehicles: React.FC = () => {
                 <option key={d.id} value={d.id}>
                   {d.name} ({d.phone})
                 </option>
-              )) || [
-                <option key="1" value="1">Rajesh Kumar Verma</option>,
-                <option key="2" value="2">Sunil Sharma</option>,
-              ]}
+              ))}
             </select>
           </div>
         </div>

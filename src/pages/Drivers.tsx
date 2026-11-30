@@ -48,69 +48,8 @@ export const Drivers: React.FC = () => {
       }),
   });
 
-  const drivers: Driver[] = data?.data?.data || [
-    {
-      id: '1',
-      name: 'Rajesh Kumar Verma',
-      phone: '+91 98765 12345',
-      licenseNo: 'DL-042018002931',
-      companyId: '1',
-      companyName: 'Apex Logistics & Transport',
-      isActive: true,
-      tripsCompleted: 142,
-      earnings: 84500,
-      createdAt: '2026-02-01T10:00:00Z',
-      updatedAt: '2026-11-20T12:00:00Z',
-      vehicle: {
-        id: 'v1',
-        companyId: '1',
-        registrationNo: 'DL-01-AB-1234',
-        type: 'Sedan',
-        model: 'Maruti Suzuki Dzire',
-        capacity: 4,
-        isActive: true,
-        createdAt: '2026-02-01',
-      },
-    },
-    {
-      id: '2',
-      name: 'Sunil Sharma',
-      phone: '+91 98111 88990',
-      licenseNo: 'MH-022020005512',
-      companyId: '2',
-      companyName: 'Blue Dart Fleet Partners',
-      isActive: true,
-      tripsCompleted: 88,
-      earnings: 52400,
-      createdAt: '2026-03-15T11:00:00Z',
-      updatedAt: '2026-11-21T09:30:00Z',
-      vehicle: {
-        id: 'v2',
-        companyId: '2',
-        registrationNo: 'MH-02-XY-9081',
-        type: 'SUV',
-        model: 'Toyota Innova Crysta',
-        capacity: 6,
-        isActive: true,
-        createdAt: '2026-03-15',
-      },
-    },
-    {
-      id: '3',
-      name: 'Mohammed Rafi',
-      phone: '+91 97456 33221',
-      licenseNo: 'KA-052019001188',
-      companyId: '3',
-      companyName: 'Metro City Cabs',
-      isActive: false,
-      tripsCompleted: 34,
-      earnings: 19800,
-      createdAt: '2026-04-10T14:00:00Z',
-      updatedAt: '2026-11-15T16:00:00Z',
-    },
-  ];
-
-  const total = data?.data?.total || drivers.length;
+  const drivers: Driver[] = data?.data?.data || [];
+  const total = data?.data?.total || 0;
   const totalPages = data?.data?.totalPages || 1;
 
   const createMutation = useMutation({
@@ -422,10 +361,7 @@ export const Drivers: React.FC = () => {
                 <option key={c.id} value={c.id}>
                   {c.name} ({c.code})
                 </option>
-              )) || [
-                <option key="1" value="1">Apex Logistics & Transport</option>,
-                <option key="2" value="2">Blue Dart Fleet Partners</option>,
-              ]}
+              ))}
             </select>
           </div>
         </div>

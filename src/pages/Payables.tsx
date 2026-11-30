@@ -29,43 +29,8 @@ export const Payables: React.FC = () => {
       }),
   });
 
-  const payables: DriverPayable[] = data?.data?.data || [
-    {
-      id: 'dp1',
-      tripId: 't1',
-      tripNo: 'TRP-10021',
-      driverId: 'd1',
-      driverName: 'Rajesh Kumar Verma',
-      amount: 1665,
-      status: 'PAID',
-      createdAt: '2026-11-22T08:05:00Z',
-      updatedAt: '2026-11-22T08:15:00Z',
-    },
-    {
-      id: 'dp2',
-      tripId: 't2',
-      tripNo: 'TRP-10022',
-      driverId: 'd2',
-      driverName: 'Sunil Sharma',
-      amount: 4680,
-      status: 'SCHEDULED',
-      createdAt: '2026-11-22T09:35:00Z',
-      updatedAt: '2026-11-22T09:35:00Z',
-    },
-    {
-      id: 'dp3',
-      tripId: 't3',
-      tripNo: 'TRP-10023',
-      driverId: 'd1',
-      driverName: 'Rajesh Kumar Verma',
-      amount: 2790,
-      status: 'PENDING',
-      createdAt: '2026-11-22T11:05:00Z',
-      updatedAt: '2026-11-22T11:05:00Z',
-    },
-  ];
-
-  const total = data?.data?.total || payables.length;
+  const payables: DriverPayable[] = data?.data?.data || [];
+  const total = data?.data?.total || 0;
   const totalPages = data?.data?.totalPages || 1;
 
   const triggerMutation = useMutation({

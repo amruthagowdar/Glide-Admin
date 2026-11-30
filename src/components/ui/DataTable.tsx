@@ -108,9 +108,9 @@ export function DataTable<T extends { id?: string | number }>({
                       <span className="text-slate-400">
                         {sortKey === col.key ? (
                           sortDirection === 'asc' ? (
-                            <ChevronUp size={14} className="text-amber-500" />
+                            <ChevronUp size={14} className="text-blue-600" />
                           ) : (
-                            <ChevronDown size={14} className="text-amber-500" />
+                            <ChevronDown size={14} className="text-blue-600" />
                           )
                         ) : (
                           <ChevronsUpDown size={14} />

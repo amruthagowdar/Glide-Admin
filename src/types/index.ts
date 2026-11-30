@@ -1,10 +1,28 @@
 // Global types for the Admin Portal
 
+export type AdminRole =
+  | 'SUPER_ADMIN'
+  | 'OPERATIONS'
+  | 'FINANCE'
+  | 'VENDOR'
+  | 'SUPPORT'
+  | 'DRIVER_VEHICLE';
+
 export interface User {
   id: string;
+  name?: string;
   email: string;
   phone?: string;
-  role: 'SUPER_ADMIN' | 'ADMIN' | 'VENDOR_ADMIN' | 'DRIVER';
+  role: AdminRole | 'ADMIN' | 'VENDOR_ADMIN' | 'DRIVER';
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface AdminStaffUser {
+  id: string;
+  name: string;
+  email: string;
+  adminRole: AdminRole;
   isActive: boolean;
   createdAt: string;
 }
@@ -61,7 +79,9 @@ export type TripStatus =
   | 'ARRIVED'
   | 'STARTED'
   | 'COMPLETED'
-  | 'CANCELLED';
+  | 'CANCELLED'
+  | 'SEARCHING_DRIVER'
+  | 'DRIVER_ASSIGNED';
 export type PaymentStatus = 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
 export type PayoutStatus =
   | 'PENDING'

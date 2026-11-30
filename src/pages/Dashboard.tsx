@@ -42,6 +42,8 @@ export const Dashboard: React.FC = () => {
   const { data, isLoading } = useQuery<{ data: DashboardStats }>({
     queryKey: ['adminDashboard'],
     queryFn: () => adminApi.getDashboard(),
+    refetchInterval: 5000,
+    refetchIntervalInBackground: true,
   });
 
   const { data: customerMetricsData, isLoading: isLoadingCustomerMetrics } = useQuery({
@@ -50,57 +52,35 @@ export const Dashboard: React.FC = () => {
       const res = await adminApi.getCustomerMetrics();
       return res.data?.data;
     },
+    refetchInterval: 10000,
+    refetchIntervalInBackground: true,
   });
 
   const custMetrics = customerMetricsData || {
-    totalCustomers: 850,
-    activeCustomers: 720,
-    totalCustomerBookings: 2450,
-    customerRevenue: 1250000,
-    totalRefunds: 8,
-    totalRefundAmount: 12400,
+    totalCustomers: 0,
+    activeCustomers: 0,
+    totalCustomerBookings: 0,
+    customerRevenue: 0,
+    totalRefunds: 0,
+    totalRefundAmount: 0,
   };
 
   const stats: DashboardStats = data?.data || {
-    totalTrips: 1248,
-    totalRevenue: 3450000,
-    activeVendors: 42,
-    activeDrivers: 156,
-    commissionEarned: 345000,
-    driverPayable: 185000,
-    driverPaid: 2920000,
-    pendingPayouts: 14,
+    totalTrips: 0,
+    totalRevenue: 0,
+    activeVendors: 0,
+    activeDrivers: 0,
+    commissionEarned: 0,
+    driverPayable: 0,
+    driverPaid: 0,
+    pendingPayouts: 0,
     recentTrips: [],
     recentPayments: [],
     lowBalanceWallets: [],
-    tripVolumeChart: [
-      { date: '1 Nov', count: 32 },
-      { date: '5 Nov', count: 45 },
-      { date: '10 Nov', count: 58 },
-      { date: '15 Nov', count: 42 },
-      { date: '20 Nov', count: 68 },
-      { date: '25 Nov', count: 75 },
-      { date: '30 Nov', count: 82 },
-    ],
-    revenueByServiceChart: [
-      { service: 'RAC', amount: 1420000 },
-      { service: 'EMERGENCY', amount: 890000 },
-      { service: 'OUTSTATION', amount: 760000 },
-      { service: 'PACKAGE', amount: 380000 },
-    ],
-    payoutStatusChart: [
-      { status: 'PAID', count: 184 },
-      { status: 'PENDING', count: 14 },
-      { status: 'PROCESSING', count: 8 },
-      { status: 'FAILED', count: 2 },
-    ],
-    vendorWalletChart: [
-      { name: 'Apex Logistics', balance: 125000 },
-      { name: 'Blue Dart Fleet', balance: 84000 },
-      { name: 'Metro Cabs', balance: 52000 },
-      { name: 'Express Way', balance: 12000 },
-      { name: 'QuickMove', balance: 4500 },
-    ],
+    tripVolumeChart: [],
+    revenueByServiceChart: [],
+    payoutStatusChart: [],
+    vendorWalletChart: [],
   };
 
   return (
@@ -126,8 +106,8 @@ export const Dashboard: React.FC = () => {
         <KPICard
           title="Total Trips"
           value={formatNumber(stats.totalTrips)}
-          change="+12.4% this month"
-          changeType="positive"
+          change="Recorded trips"
+          changeType="neutral"
           icon={<Route size={20} />}
           accentColor="#0f172a"
           loading={isLoading}
@@ -135,7 +115,7 @@ export const Dashboard: React.FC = () => {
         <KPICard
           title="Total Platform Revenue"
           value={formatCurrency(stats.totalRevenue)}
-          change="+18.2% vs last month"
+          change="Total trip volume"
           changeType="positive"
           icon={<IndianRupee size={20} />}
           accentColor="#f59e0b"
@@ -144,7 +124,7 @@ export const Dashboard: React.FC = () => {
         <KPICard
           title="Active Vendors"
           value={formatNumber(stats.activeVendors)}
-          change="3 added this week"
+          change="Verified partners"
           changeType="positive"
           icon={<Building2 size={20} />}
           accentColor="#10b981"
@@ -153,7 +133,7 @@ export const Dashboard: React.FC = () => {
         <KPICard
           title="Active Drivers"
           value={formatNumber(stats.activeDrivers)}
-          change="98% on duty"
+          change="On-duty drivers"
           changeType="neutral"
           icon={<Users size={20} />}
           accentColor="#3b82f6"
@@ -480,27 +460,30 @@ export const Dashboard: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-sm">
-                {(stats.recentTrips?.length > 0 ? stats.recentTrips : [
-                  { id: '1', tripNo: 'TRP-9021', serviceType: 'RAC', tripAmount: 1850, tripStatus: 'EN_ROUTE' },
-                  { id: '2', tripNo: 'TRP-9022', serviceType: 'OUTSTATION', tripAmount: 5200, tripStatus: 'COMPLETED' },
-                  { id: '3', tripNo: 'TRP-9023', serviceType: 'EMERGENCY', tripAmount: 3100, tripStatus: 'ACCEPTED' },
-                  { id: '4', tripNo: 'TRP-9024', serviceType: 'PACKAGE', tripAmount: 850, tripStatus: 'PENDING' },
-                ]).map((trip: any) => (
-                  <tr key={trip.id} className="hover:bg-slate-50">
-                    <td className="py-2.5 font-medium text-slate-800">{trip.tripNo}</td>
-                    <td className="py-2.5">
-                      <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
-                        {trip.serviceType}
-                      </span>
-                    </td>
-                    <td className="py-2.5 font-semibold text-slate-800">
-                      {formatCurrency(trip.tripAmount)}
-                    </td>
-                    <td className="py-2.5">
-                      <StatusBadge status={trip.tripStatus} />
+                {(stats.recentTrips || []).length > 0 ? (
+                  stats.recentTrips.map((trip: any) => (
+                    <tr key={trip.id} className="hover:bg-slate-50">
+                      <td className="py-2.5 font-medium text-slate-800">{trip.tripNo || trip.id}</td>
+                      <td className="py-2.5">
+                        <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
+                          {trip.serviceType}
+                        </span>
+                      </td>
+                      <td className="py-2.5 font-semibold text-slate-800">
+                        {formatCurrency(trip.tripAmount)}
+                      </td>
+                      <td className="py-2.5">
+                        <StatusBadge status={trip.tripStatus} />
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={4} className="py-6 text-center text-xs text-slate-400">
+                      No recent trips recorded.
                     </td>
                   </tr>
-                ))}
+                )}
               </tbody>
             </table>
           </div>
@@ -532,23 +515,26 @@ export const Dashboard: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-sm">
-                {(stats.recentPayments?.length > 0 ? stats.recentPayments : [
-                  { id: '1', tripNo: 'TRP-9021', gateway: 'RAZORPAY', amount: 1850, status: 'PAID' },
-                  { id: '2', tripNo: 'TRP-9022', gateway: 'VENDOR_WALLET', amount: 5200, status: 'PAID' },
-                  { id: '3', tripNo: 'TRP-9023', gateway: 'RAZORPAY', amount: 3100, status: 'PAID' },
-                  { id: '4', tripNo: 'TRP-9020', gateway: 'RAZORPAY', amount: 1200, status: 'FAILED' },
-                ]).map((pay: any) => (
-                  <tr key={pay.id} className="hover:bg-slate-50">
-                    <td className="py-2.5 font-medium text-slate-800">{pay.tripNo || pay.id}</td>
-                    <td className="py-2.5 text-xs text-slate-500 font-mono">{pay.gateway}</td>
-                    <td className="py-2.5 font-semibold text-slate-800">
-                      {formatCurrency(pay.amount)}
-                    </td>
-                    <td className="py-2.5">
-                      <StatusBadge status={pay.status} />
+                {(stats.recentPayments || []).length > 0 ? (
+                  stats.recentPayments.map((pay: any) => (
+                    <tr key={pay.id} className="hover:bg-slate-50">
+                      <td className="py-2.5 font-medium text-slate-800">{pay.tripNo || pay.id}</td>
+                      <td className="py-2.5 text-xs text-slate-500 font-mono">{pay.gateway}</td>
+                      <td className="py-2.5 font-semibold text-slate-800">
+                        {formatCurrency(pay.amount)}
+                      </td>
+                      <td className="py-2.5">
+                        <StatusBadge status={pay.status} />
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={4} className="py-6 text-center text-xs text-slate-400">
+                      No payments captured yet.
                     </td>
                   </tr>
-                ))}
+                )}
               </tbody>
             </table>
           </div>

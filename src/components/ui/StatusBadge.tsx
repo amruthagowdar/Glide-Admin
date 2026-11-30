@@ -15,6 +15,8 @@ const statusConfig: Record<string, { label: string; className: string }> = {
   inactive: { label: 'Inactive', className: 'bg-slate-100 text-slate-600 border-slate-200' },
   // Trip statuses
   PENDING: { label: 'Pending', className: 'bg-amber-100 text-amber-700 border-amber-200' },
+  SEARCHING_DRIVER: { label: 'Searching Driver', className: 'bg-amber-100 text-amber-800 border-amber-300 animate-pulse' },
+  DRIVER_ASSIGNED: { label: 'Driver Assigned', className: 'bg-blue-100 text-blue-700 border-blue-200' },
   ACCEPTED: { label: 'Accepted', className: 'bg-blue-100 text-blue-700 border-blue-200' },
   EN_ROUTE: { label: 'En Route', className: 'bg-indigo-100 text-indigo-700 border-indigo-200' },
   ARRIVED: { label: 'Arrived', className: 'bg-purple-100 text-purple-700 border-purple-200' },

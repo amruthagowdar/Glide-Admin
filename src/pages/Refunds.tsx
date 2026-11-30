@@ -147,7 +147,7 @@ export const Refunds: React.FC = () => {
       <DataTable
         columns={columns}
         data={refunds || []}
-        isLoading={isLoading}
+        loading={isLoading}
         emptyMessage="No refund requests currently require attention."
       />
 
@@ -164,7 +164,7 @@ export const Refunds: React.FC = () => {
         message={`Are you sure you want to disburse ${formatCurrency(
           Number(selectedRefund?.amount || 0)
         )} to ${selectedRefund?.customerName || 'customer'}?`}
-        confirmText="Confirm & Disburse"
+        confirmLabel="Confirm & Disburse"
         variant="warning"
       />
     </div>

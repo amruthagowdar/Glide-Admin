@@ -44,52 +44,8 @@ export const Companies: React.FC = () => {
       }),
   });
 
-  const companies: Company[] = data?.data?.data || [
-    {
-      id: '1',
-      name: 'Apex Logistics & Transport',
-      code: 'APEX',
-      email: 'ops@apexlogistics.in',
-      phone: '+91 98765 43210',
-      address: 'Plot 42, Sector 18, Gurugram, HR',
-      isActive: true,
-      driversCount: 24,
-      tripsCount: 432,
-      walletBalance: 125000,
-      createdAt: '2026-01-15T10:00:00Z',
-      updatedAt: '2026-11-20T14:30:00Z',
-    },
-    {
-      id: '2',
-      name: 'Blue Dart Fleet Partners',
-      code: 'BLUED',
-      email: 'transport@bluedartfleet.com',
-      phone: '+91 98111 22334',
-      address: 'Andheri East, Mumbai, MH',
-      isActive: true,
-      driversCount: 38,
-      tripsCount: 650,
-      walletBalance: 84000,
-      createdAt: '2026-02-10T09:00:00Z',
-      updatedAt: '2026-11-21T11:15:00Z',
-    },
-    {
-      id: '3',
-      name: 'Metro City Cabs',
-      code: 'METRO',
-      email: 'admin@metrocabs.co',
-      phone: '+91 97234 56789',
-      address: 'Koramangala 4th Block, Bengaluru, KA',
-      isActive: false,
-      driversCount: 12,
-      tripsCount: 128,
-      walletBalance: 4200,
-      createdAt: '2026-03-01T12:00:00Z',
-      updatedAt: '2026-11-18T16:45:00Z',
-    },
-  ];
-
-  const total = data?.data?.total || companies.length;
+  const companies: Company[] = data?.data?.data || [];
+  const total = data?.data?.total || 0;
   const totalPages = data?.data?.totalPages || 1;
 
   // Mutations
@@ -343,7 +299,7 @@ export const Companies: React.FC = () => {
             <input
               type="text"
               className="input-field"
-              placeholder="e.g. Apex Logistics India Pvt Ltd"
+              placeholder="e.g. Atharva Travels Pvt Ltd"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
             />
@@ -353,7 +309,7 @@ export const Companies: React.FC = () => {
             <input
               type="text"
               className="input-field uppercase font-mono"
-              placeholder="e.g. APEX"
+              placeholder="e.g. ATHARVA"
               value={formData.code}
               onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
             />
@@ -364,7 +320,7 @@ export const Companies: React.FC = () => {
               <input
                 type="email"
                 className="input-field"
-                placeholder="ops@apex.in"
+                placeholder="ops@atharvatravels.com"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               />

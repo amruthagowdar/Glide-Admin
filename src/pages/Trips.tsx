@@ -20,7 +20,9 @@ import {
   CheckCircle2,
   AlertCircle,
   FileText,
+  Navigation,
 } from 'lucide-react';
+import { RouteMap } from '../components/ui/RouteMap';
 import toast from 'react-hot-toast';
 
 export const Trips: React.FC = () => {
@@ -75,94 +77,12 @@ export const Trips: React.FC = () => {
         page,
         limit: 10,
       }),
+    refetchInterval: 5000,
+    refetchIntervalInBackground: true,
   });
 
-  const trips: Trip[] = data?.data?.data || [
-    {
-      id: 't1',
-      tripNo: 'TRP-10021',
-      source: 'ADMIN',
-      companyId: '1',
-      companyName: 'Apex Logistics & Transport',
-      driverId: 'd1',
-      driverName: 'Rajesh Kumar Verma',
-      vehicleId: 'v1',
-      vehicleReg: 'DL-01-AB-1234',
-      serviceType: 'RAC',
-      passengerName: 'Ananya Sharma',
-      passengerPhone: '+91 99887 76655',
-      pickup: 'Terminal 3, IGI Airport, New Delhi',
-      drop: 'Cyber City Hub, Phase 2, Gurugram',
-      scheduledDate: '2026-11-22',
-      scheduledTime: '14:30',
-      tripAmount: 1850,
-      paymentMethod: 'VENDOR_WALLET',
-      paymentStatus: 'PAID',
-      commissionRate: 10,
-      commissionAmount: 185,
-      driverPayable: 1665,
-      payoutStatus: 'PAID',
-      tripStatus: 'EN_ROUTE',
-      notes: 'VIP guest for annual summit',
-      createdAt: '2026-11-22T08:00:00Z',
-      updatedAt: '2026-11-22T14:35:00Z',
-    },
-    {
-      id: 't2',
-      tripNo: 'TRP-10022',
-      source: 'VENDOR',
-      companyId: '2',
-      companyName: 'Blue Dart Fleet Partners',
-      driverId: 'd2',
-      driverName: 'Sunil Sharma',
-      vehicleId: 'v2',
-      vehicleReg: 'MH-02-XY-9081',
-      serviceType: 'OUTSTATION',
-      passengerName: 'Vikram Malhotra',
-      passengerPhone: '+91 98220 11223',
-      pickup: 'Bandra West, Mumbai',
-      drop: 'Pune IT Park, Hinjewadi',
-      scheduledDate: '2026-11-23',
-      scheduledTime: '06:00',
-      tripAmount: 5200,
-      paymentMethod: 'VENDOR_WALLET',
-      paymentStatus: 'PAID',
-      commissionRate: 10,
-      commissionAmount: 520,
-      driverPayable: 4680,
-      payoutStatus: 'SCHEDULED',
-      tripStatus: 'ACCEPTED',
-      notes: 'Roundtrip corporate charter',
-      createdAt: '2026-11-22T09:30:00Z',
-      updatedAt: '2026-11-22T10:00:00Z',
-    },
-    {
-      id: 't3',
-      tripNo: 'TRP-10023',
-      source: 'ADMIN',
-      companyId: '1',
-      companyName: 'Apex Logistics & Transport',
-      serviceType: 'EMERGENCY',
-      passengerName: 'Sanjay Reddy',
-      passengerPhone: '+91 97112 33445',
-      pickup: 'Apollo Hospital, Sarita Vihar',
-      drop: 'Sector 62, Noida',
-      scheduledDate: '2026-11-22',
-      scheduledTime: '16:00',
-      tripAmount: 3100,
-      paymentMethod: 'VENDOR_WALLET',
-      paymentStatus: 'PAID',
-      commissionRate: 10,
-      commissionAmount: 310,
-      driverPayable: 2790,
-      payoutStatus: 'PENDING',
-      tripStatus: 'PENDING',
-      createdAt: '2026-11-22T11:00:00Z',
-      updatedAt: '2026-11-22T11:00:00Z',
-    },
-  ];
-
-  const total = data?.data?.total || trips.length;
+  const trips: Trip[] = data?.data?.data || [];
+  const total = data?.data?.total || 0;
   const totalPages = data?.data?.totalPages || 1;
 
   const createMutation = useMutation({
@@ -301,9 +221,9 @@ export const Trips: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="page-title">Trips & Dispatch</h1>
+          <h1 className="page-title">Booking Management</h1>
           <p className="text-slate-500 text-sm mt-0.5">
-            Monitor multi-service passenger bookings, dispatch lifecycles, and financial margins
+            Manage advance bookings, fleet assignments, schedule changes, and passenger itineraries
           </p>
         </div>
         <button
@@ -635,6 +555,19 @@ export const Trips: React.FC = () => {
                   {detailTrip.scheduledDate} at {detailTrip.scheduledTime}
                 </div>
               </div>
+            </div>
+
+            {/* Interactive Route Map */}
+            <div className="space-y-2">
+              <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                <Navigation size={13} className="text-blue-500" />
+                Trip Route Map
+              </h4>
+              <RouteMap
+                pickup={detailTrip.pickup}
+                drop={detailTrip.drop}
+                height="220px"
+              />
             </div>
 
             {/* Route Map points */}

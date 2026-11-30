@@ -29,44 +29,8 @@ export const Payouts: React.FC = () => {
       }),
   });
 
-  const payouts: Payout[] = data?.data?.data || [
-    {
-      id: 'pout_1',
-      driverPayableId: 'dp1',
-      driverId: 'd1',
-      driverName: 'Rajesh Kumar Verma',
-      amount: 1665,
-      status: 'PAID',
-      gatewayRef: 'pout_razorpay_99210291',
-      processedAt: '2026-11-22T08:15:00Z',
-      createdAt: '2026-11-22T08:10:00Z',
-      updatedAt: '2026-11-22T08:15:00Z',
-    },
-    {
-      id: 'pout_2',
-      driverPayableId: 'dp2',
-      driverId: 'd2',
-      driverName: 'Sunil Sharma',
-      amount: 4680,
-      status: 'PROCESSING',
-      gatewayRef: 'pout_razorpay_99210332',
-      createdAt: '2026-11-22T09:36:00Z',
-      updatedAt: '2026-11-22T09:36:00Z',
-    },
-    {
-      id: 'pout_3',
-      driverPayableId: 'dp4',
-      driverId: 'd3',
-      driverName: 'Mohammed Rafi',
-      amount: 1980,
-      status: 'FAILED',
-      gatewayRef: 'pout_err_bank_invalid',
-      createdAt: '2026-11-20T14:00:00Z',
-      updatedAt: '2026-11-20T14:02:00Z',
-    },
-  ];
-
-  const total = data?.data?.total || payouts.length;
+  const payouts: Payout[] = data?.data?.data || [];
+  const total = data?.data?.total || 0;
   const totalPages = data?.data?.totalPages || 1;
 
   const retryMutation = useMutation({

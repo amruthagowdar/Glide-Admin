@@ -32,48 +32,20 @@ export const Wallets: React.FC = () => {
         page,
         limit: 10,
       }),
+    refetchInterval: 5000,
+    refetchIntervalInBackground: true,
   });
 
   const { data: txData, isLoading: txLoading } = useQuery({
     queryKey: ['walletTransactions', historyWallet?.id],
     queryFn: () => adminApi.getWalletTransactions(historyWallet!.id),
     enabled: !!historyWallet,
+    refetchInterval: 5000,
+    refetchIntervalInBackground: true,
   });
 
-  const wallets: Wallet[] = data?.data?.data || [
-    {
-      id: 'w1',
-      entityType: 'COMPANY',
-      entityId: '1',
-      entityName: 'Apex Logistics & Transport',
-      balance: 125000,
-      lastTransactionAt: '2026-11-22T08:00:00Z',
-      createdAt: '2026-01-15T10:00:00Z',
-      updatedAt: '2026-11-22T08:00:00Z',
-    },
-    {
-      id: 'w2',
-      entityType: 'COMPANY',
-      entityId: '2',
-      entityName: 'Blue Dart Fleet Partners',
-      balance: 84000,
-      lastTransactionAt: '2026-11-22T09:30:00Z',
-      createdAt: '2026-02-10T09:00:00Z',
-      updatedAt: '2026-11-22T09:30:00Z',
-    },
-    {
-      id: 'w3',
-      entityType: 'COMPANY',
-      entityId: '3',
-      entityName: 'Metro City Cabs',
-      balance: 4200,
-      lastTransactionAt: '2026-11-18T16:45:00Z',
-      createdAt: '2026-03-01T12:00:00Z',
-      updatedAt: '2026-11-18T16:45:00Z',
-    },
-  ];
-
-  const total = data?.data?.total || wallets.length;
+  const wallets: Wallet[] = data?.data?.data || [];
+  const total = data?.data?.total || 0;
   const totalPages = data?.data?.totalPages || 1;
 
   const adjustMutation = useMutation({
@@ -165,30 +137,7 @@ export const Wallets: React.FC = () => {
     },
   ];
 
-  const transactions: WalletTransaction[] = txData?.data?.data || [
-    {
-      id: 'tx_1',
-      walletId: 'w1',
-      type: 'DEBIT',
-      amount: 1850,
-      previousBalance: 126850,
-      newBalance: 125000,
-      reference: 'TRP-10021',
-      description: 'Trip booking upfront deduction TRP-10021',
-      createdAt: '2026-11-22T08:00:00Z',
-    },
-    {
-      id: 'tx_2',
-      walletId: 'w1',
-      type: 'CREDIT',
-      amount: 50000,
-      previousBalance: 76850,
-      newBalance: 126850,
-      reference: 'RZP_DEP_991823',
-      description: 'Razorpay corporate wallet deposit',
-      createdAt: '2026-11-20T11:00:00Z',
-    },
-  ];
+  const transactions: WalletTransaction[] = txData?.data?.data || [];
 
   return (
     <div className="space-y-6">

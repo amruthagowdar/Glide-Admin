@@ -6,7 +6,8 @@ export default {
       colors: {
         primary: '#0f172a',
         secondary: '#1e293b',
-        accent: '#f59e0b',
+        accent: '#2563eb',
+        brand: '#2563eb',
         success: '#10b981',
         warning: '#f59e0b',
         error: '#ef4444',
@@ -17,13 +18,15 @@ export default {
         border: '#e2e8f0',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
-        sm: '4px',
-        md: '8px',
-        lg: '12px',
-        xl: '16px',
+        sm: '8px',
+        md: '12px',
+        lg: '16px',
+        xl: '20px',
+        '2xl': '24px',
+        '3xl': '32px',
       },
       boxShadow: {
         sm: '0 1px 3px rgba(0,0,0,0.08)',

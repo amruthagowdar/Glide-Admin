@@ -36,7 +36,7 @@ export const Pagination: React.FC<PaginationProps> = ({
         <button
           onClick={() => onPageChange(page - 1)}
           disabled={page === 1}
-          className="p-1.5 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           <ChevronLeft size={16} />
         </button>
@@ -44,7 +44,7 @@ export const Pagination: React.FC<PaginationProps> = ({
           <>
             <button
               onClick={() => onPageChange(1)}
-              className="px-2.5 py-1 rounded-md text-sm text-slate-600 hover:bg-slate-100 transition-colors"
+              className="px-2.5 py-1 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition-colors"
             >
               1
             </button>
@@ -56,9 +56,9 @@ export const Pagination: React.FC<PaginationProps> = ({
             key={p}
             onClick={() => onPageChange(p)}
             className={cn(
-              'px-2.5 py-1 rounded-md text-sm transition-colors',
+              'px-2.5 py-1 rounded-lg text-sm transition-colors',
               p === page
-                ? 'bg-accent text-white font-medium'
+                ? 'bg-blue-600 text-white font-semibold shadow-xs'
                 : 'text-slate-600 hover:bg-slate-100'
             )}
           >
@@ -72,7 +72,7 @@ export const Pagination: React.FC<PaginationProps> = ({
             )}
             <button
               onClick={() => onPageChange(totalPages)}
-              className="px-2.5 py-1 rounded-md text-sm text-slate-600 hover:bg-slate-100 transition-colors"
+              className="px-2.5 py-1 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition-colors"
             >
               {totalPages}
             </button>
@@ -81,7 +81,7 @@ export const Pagination: React.FC<PaginationProps> = ({
         <button
           onClick={() => onPageChange(page + 1)}
           disabled={page === totalPages}
-          className="p-1.5 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           <ChevronRight size={16} />
         </button>

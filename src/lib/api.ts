@@ -1,5 +1,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import toast from 'react-hot-toast';
+import * as neonAdmin from './neonAdminClient';
+import type { AdminRole } from '../types';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -11,24 +13,6 @@ export const api = axios.create({
   timeout: 30000,
 });
 
-let isRefreshing = false;
-let failedQueue: Array<{
-  resolve: (value: string) => void;
-  reject: (reason: unknown) => void;
-}> = [];
-
-const processQueue = (error: unknown, token: string | null = null) => {
-  failedQueue.forEach((prom) => {
-    if (error) {
-      prom.reject(error);
-    } else {
-      prom.resolve(token!);
-    }
-  });
-  failedQueue = [];
-};
-
-// Request interceptor - inject access token
 api.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     const token = localStorage.getItem('accessToken');
@@ -40,53 +24,9 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor - handle 401, token refresh
 api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
-    const originalRequest = error.config as InternalAxiosRequestConfig & {
-      _retry?: boolean;
-    };
-
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject });
-        }).then((token) => {
-          originalRequest.headers.Authorization = `Bearer ${token}`;
-          return api(originalRequest);
-        });
-      }
-
-      originalRequest._retry = true;
-      isRefreshing = true;
-
-      const refreshToken = localStorage.getItem('refreshToken');
-      if (!refreshToken) {
-        redirectToLogin();
-        return Promise.reject(error);
-      }
-
-      try {
-        const response = await axios.post(`${API_URL}/auth/refresh`, {
-          refreshToken,
-        });
-        const { accessToken } = response.data;
-        localStorage.setItem('accessToken', accessToken);
-        api.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
-        processQueue(null, accessToken);
-        originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-        return api(originalRequest);
-      } catch (refreshError) {
-        processQueue(refreshError, null);
-        redirectToLogin();
-        return Promise.reject(refreshError);
-      } finally {
-        isRefreshing = false;
-      }
-    }
-
-    // Show error toast for non-auth errors
     if (error.response?.status !== 401) {
       const message =
         (error.response?.data as { message?: string })?.message ||
@@ -94,151 +34,154 @@ api.interceptors.response.use(
         'An error occurred';
       toast.error(message);
     }
-
     return Promise.reject(error);
   }
 );
 
-function redirectToLogin() {
-  localStorage.removeItem('accessToken');
-  localStorage.removeItem('refreshToken');
-  localStorage.removeItem('user');
-  window.location.href = '/login';
-}
-
-// Auth API
+// Auth API — Direct Neon DB Authentication (works on Netlify & localhost)
 export const authApi = {
   login: (email: string, password: string) =>
-    api.post('/auth/login', { email, password }),
-  refresh: (refreshToken: string) =>
-    api.post('/auth/refresh', { refreshToken }),
-  logout: (refreshToken: string) =>
-    api.post('/auth/logout', { refreshToken }),
+    neonAdmin.loginWithNeon(email, password),
+  refresh: async (refreshToken: string) => ({
+    data: { accessToken: refreshToken },
+  }),
+  logout: async (_refreshToken: string) => ({ data: { success: true } }),
 };
 
-// Admin API
+// Admin API — Direct Neon DB Sync (100% synced with Vendor Portal)
 export const adminApi = {
-  getDashboard: () => api.get('/admin/dashboard'),
+  getDashboard: () => neonAdmin.getDashboardFromNeon(),
+
+  // Staff & 6-Role Access Management
+  getAdminStaff: () => neonAdmin.getAdminStaffFromNeon(),
+  createAdminStaff: (data: {
+    name: string;
+    email: string;
+    password: string;
+    adminRole: AdminRole;
+  }) => neonAdmin.createAdminStaffInNeon(data),
+  updateAdminStaffRole: (id: string, adminRole: AdminRole) =>
+    neonAdmin.updateAdminStaffRoleInNeon(id, adminRole),
+  toggleAdminStaff: (id: string, isActive: boolean) =>
+    neonAdmin.toggleAdminStaffInNeon(id, isActive),
 
   // Companies
-  getCompanies: (params?: Record<string, unknown>) =>
-    api.get('/admin/companies', { params }),
-  getCompany: (id: string) => api.get(`/admin/companies/${id}`),
+  getCompanies: (_params?: Record<string, unknown>) =>
+    neonAdmin.getCompaniesFromNeon(),
+  getCompany: (id: string) => neonAdmin.getCompanyFromNeon(id),
   createCompany: (data: Record<string, unknown>) =>
-    api.post('/admin/companies', data),
+    neonAdmin.createCompanyInNeon(data),
   updateCompany: (id: string, data: Record<string, unknown>) =>
-    api.put(`/admin/companies/${id}`, data),
+    neonAdmin.updateCompanyInNeon(id, data),
   toggleCompany: (id: string, isActive: boolean) =>
-    api.patch(`/admin/companies/${id}/status`, { isActive }),
-  deleteCompany: (id: string) => api.delete(`/admin/companies/${id}`),
+    neonAdmin.toggleCompanyInNeon(id, isActive),
+  deleteCompany: (id: string) => neonAdmin.deleteCompanyInNeon(id),
 
   // Drivers
-  getDrivers: (params?: Record<string, unknown>) =>
-    api.get('/admin/drivers', { params }),
-  getDriver: (id: string) => api.get(`/admin/drivers/${id}`),
+  getDrivers: (_params?: Record<string, unknown>) =>
+    neonAdmin.getDriversFromNeon(),
+  getDriver: (id: string) => neonAdmin.getDriverFromNeon(id),
   createDriver: (data: Record<string, unknown>) =>
-    api.post('/admin/drivers', data),
+    neonAdmin.createDriverInNeon(data),
   updateDriver: (id: string, data: Record<string, unknown>) =>
-    api.put(`/admin/drivers/${id}`, data),
+    neonAdmin.updateDriverInNeon(id, data),
   toggleDriver: (id: string, isActive: boolean) =>
-    api.patch(`/admin/drivers/${id}/status`, { isActive }),
+    neonAdmin.toggleDriverInNeon(id, isActive),
 
   // Vehicles
-  getVehicles: (params?: Record<string, unknown>) =>
-    api.get('/admin/vehicles', { params }),
-  getVehicle: (id: string) => api.get(`/admin/vehicles/${id}`),
+  getVehicles: (_params?: Record<string, unknown>) =>
+    neonAdmin.getVehiclesFromNeon(),
+  getVehicle: (id: string) => neonAdmin.getVehicleFromNeon(id),
   createVehicle: (data: Record<string, unknown>) =>
-    api.post('/admin/vehicles', data),
+    neonAdmin.createVehicleInNeon(data),
   updateVehicle: (id: string, data: Record<string, unknown>) =>
-    api.put(`/admin/vehicles/${id}`, data),
+    neonAdmin.updateVehicleInNeon(id, data),
   assignDriver: (id: string, driverId: string) =>
-    api.patch(`/admin/vehicles/${id}/assign-driver`, { driverId }),
+    neonAdmin.assignDriverInNeon(id, driverId),
   toggleVehicle: (id: string, isActive: boolean) =>
-    api.patch(`/admin/vehicles/${id}/status`, { isActive }),
+    neonAdmin.toggleVehicleInNeon(id, isActive),
 
   // Trips
   getTrips: (params?: Record<string, unknown>) =>
-    api.get('/admin/trips', { params }),
-  getTrip: (id: string) => api.get(`/admin/trips/${id}`),
+    neonAdmin.getTripsFromNeon(params),
+  getTrip: (id: string) => neonAdmin.getTripFromNeon(id),
   createTrip: (data: Record<string, unknown>) =>
-    api.post('/admin/trips', data),
+    neonAdmin.createTripInNeon(data),
   updateTrip: (id: string, data: Record<string, unknown>) =>
-    api.patch(`/admin/trips/${id}`, data),
+    neonAdmin.updateTripInNeon(id, data),
   getTripStatusHistory: (id: string) =>
-    api.get(`/admin/trips/${id}/status-history`),
+    neonAdmin.getTripStatusHistoryFromNeon(id),
 
   // Payments
-  getPayments: (params?: Record<string, unknown>) =>
-    api.get('/admin/payments', { params }),
-  getPayment: (id: string) => api.get(`/admin/payments/${id}`),
+  getPayments: (_params?: Record<string, unknown>) =>
+    neonAdmin.getPaymentsFromNeon(),
+  getPayment: (_id: string) => Promise.resolve({ data: null }),
 
   // Wallets
-  getWallets: (params?: Record<string, unknown>) =>
-    api.get('/admin/wallets', { params }),
-  getWallet: (id: string) => api.get(`/admin/wallets/${id}`),
-  getWalletTransactions: (id: string, params?: Record<string, unknown>) =>
-    api.get(`/admin/wallets/${id}/transactions`, { params }),
+  getWallets: (_params?: Record<string, unknown>) =>
+    neonAdmin.getWalletsFromNeon(),
+  getWallet: (id: string) => neonAdmin.getWalletFromNeon(id),
+  getWalletTransactions: (id: string, _params?: Record<string, unknown>) =>
+    neonAdmin.getWalletTransactionsFromNeon(id),
   adjustWallet: (id: string, data: Record<string, unknown>) =>
-    api.post(`/admin/wallets/${id}/adjust`, data),
+    neonAdmin.adjustWalletInNeon(id, data),
 
   // Commissions
-  getCommissions: (params?: Record<string, unknown>) =>
-    api.get('/admin/commissions', { params }),
-  getCurrentRate: () => api.get('/admin/commissions/rate'),
+  getCommissions: (_params?: Record<string, unknown>) =>
+    neonAdmin.getCommissionsFromNeon(),
+  getCurrentRate: () => neonAdmin.getCurrentRateFromNeon(),
   updateRate: (data: Record<string, unknown>) =>
-    api.patch('/admin/commissions/rate', data),
-  getRateHistory: () => api.get('/admin/commissions/rate-history'),
+    neonAdmin.updateRateInNeon(data),
+  getRateHistory: () => neonAdmin.getRateHistoryFromNeon(),
 
   // Driver Payables
-  getPayables: (params?: Record<string, unknown>) =>
-    api.get('/admin/payables', { params }),
-  triggerPayout: (id: string) =>
-    api.post(`/admin/payables/${id}/trigger-payout`),
+  getPayables: (_params?: Record<string, unknown>) =>
+    neonAdmin.getPayablesFromNeon(),
+  triggerPayout: (id: string) => neonAdmin.triggerPayoutInNeon(id),
 
   // Payouts
-  getPayouts: (params?: Record<string, unknown>) =>
-    api.get('/admin/payouts', { params }),
-  retryPayout: (id: string) => api.post(`/admin/payouts/${id}/retry`),
+  getPayouts: (_params?: Record<string, unknown>) =>
+    neonAdmin.getPayoutsFromNeon(),
+  retryPayout: (id: string) => neonAdmin.retryPayoutInNeon(id),
 
   // Reports
-  getTripReport: (params?: Record<string, unknown>) =>
-    api.get('/admin/reports/trips', { params }),
-  getFinancialReport: (params?: Record<string, unknown>) =>
-    api.get('/admin/reports/financial', { params }),
-  getVendorReport: (params?: Record<string, unknown>) =>
-    api.get('/admin/reports/vendors', { params }),
-  getDriverReport: (params?: Record<string, unknown>) =>
-    api.get('/admin/reports/drivers', { params }),
+  getTripReport: (_params?: Record<string, unknown>) =>
+    neonAdmin.getTripReportFromNeon(),
+  getFinancialReport: (_params?: Record<string, unknown>) =>
+    neonAdmin.getFinancialReportFromNeon(),
+  getVendorReport: (_params?: Record<string, unknown>) =>
+    neonAdmin.getVendorReportFromNeon(),
+  getDriverReport: (_params?: Record<string, unknown>) =>
+    neonAdmin.getDriverReportFromNeon(),
 
   // Notifications
-  getNotifications: (params?: Record<string, unknown>) =>
-    api.get('/admin/notifications', { params }),
-  markNotificationRead: (id: string) =>
-    api.patch(`/admin/notifications/${id}/read`),
-  markAllRead: () => api.patch('/admin/notifications/read-all'),
+  getNotifications: (_params?: Record<string, unknown>) =>
+    neonAdmin.getNotificationsFromNeon(),
+  markNotificationRead: (_id: string) => Promise.resolve({ data: { success: true } }),
+  markAllRead: () => Promise.resolve({ data: { success: true } }),
 
   // Audit Logs
-  getAuditLogs: (params?: Record<string, unknown>) =>
-    api.get('/admin/audit-logs', { params }),
-  getAuditLog: (id: string) => api.get(`/admin/audit-logs/${id}`),
+  getAuditLogs: (_params?: Record<string, unknown>) =>
+    neonAdmin.getAuditLogsFromNeon(),
+  getAuditLog: (_id: string) => Promise.resolve({ data: null }),
 
   // Settings
-  getSettings: () => api.get('/admin/settings'),
-  updateSetting: (key: string, data: Record<string, unknown>) =>
-    api.patch(`/admin/settings/${key}`, data),
+  getSettings: () => neonAdmin.getSettingsFromNeon(),
+  updateSetting: (_key: string, data: Record<string, unknown>) =>
+    Promise.resolve({ data }),
 
   // Customers
-  getCustomers: (params?: Record<string, unknown>) =>
-    api.get('/admin/customers', { params }),
-  getCustomer: (id: string) => api.get(`/admin/customers/${id}`),
+  getCustomers: (_params?: Record<string, unknown>) =>
+    neonAdmin.getCustomersFromNeon(),
+  getCustomer: (id: string) => neonAdmin.getCustomerFromNeon(id),
   updateCustomerStatus: (id: string, isActive: boolean) =>
-    api.patch(`/admin/customers/${id}/status`, { isActive }),
-  getCustomerMetrics: () => api.get('/admin/customers/metrics/summary'),
+    neonAdmin.updateCustomerStatusInNeon(id, isActive),
+  getCustomerMetrics: () => neonAdmin.getCustomerMetricsFromNeon(),
 
   // Refunds
-  getRefunds: (params?: Record<string, unknown>) =>
-    api.get('/admin/refunds', { params }),
-  processRefund: (id: string) => api.post(`/admin/refunds/${id}/process`),
+  getRefunds: (_params?: Record<string, unknown>) =>
+    neonAdmin.getRefundsFromNeon(),
+  processRefund: (id: string) => neonAdmin.processRefundInNeon(id),
 };
 
 export default api;

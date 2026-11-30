@@ -25,54 +25,12 @@ export const AuditLogs: React.FC = () => {
         page,
         limit: 10,
       }),
+    refetchInterval: 5000,
+    refetchIntervalInBackground: true,
   });
 
-  const logs: AuditLog[] = data?.data?.data || [
-    {
-      id: 'log_1',
-      actorId: 'u1',
-      actorEmail: 'admin@chalo.com',
-      actorRole: 'SUPER_ADMIN',
-      action: 'UPDATE_COMMISSION_RATE',
-      entityType: 'PLATFORM_SETTING',
-      entityId: 'global_rate',
-      previousValue: { rate: 12 },
-      newValue: { rate: 10 },
-      reason: 'Standardized tier rate for Q4 volume drive',
-      ipAddress: '103.21.244.12',
-      createdAt: '2026-11-22T06:15:00Z',
-    },
-    {
-      id: 'log_2',
-      actorId: 'u1',
-      actorEmail: 'admin@chalo.com',
-      actorRole: 'SUPER_ADMIN',
-      action: 'MANUAL_WALLET_ADJUSTMENT',
-      entityType: 'WALLET',
-      entityId: 'w1',
-      previousValue: { balance: 75000 },
-      newValue: { balance: 125000 },
-      reason: 'Offline NEFT bank transfer reconciliation #UTR991823',
-      ipAddress: '103.21.244.12',
-      createdAt: '2026-11-20T11:00:00Z',
-    },
-    {
-      id: 'log_3',
-      actorId: 'u2',
-      actorEmail: 'dispatch@chalo.com',
-      actorRole: 'ADMIN',
-      action: 'CANCEL_TRIP',
-      entityType: 'TRIP',
-      entityId: 'TRP-10018',
-      previousValue: { status: 'PENDING' },
-      newValue: { status: 'CANCELLED' },
-      reason: 'Passenger requested cancellation over phone',
-      ipAddress: '49.207.198.54',
-      createdAt: '2026-11-19T17:30:00Z',
-    },
-  ];
-
-  const total = data?.data?.total || logs.length;
+  const logs: AuditLog[] = data?.data?.data || [];
+  const total = data?.data?.total || 0;
   const totalPages = data?.data?.totalPages || 1;
 
   const columns: Column<AuditLog>[] = [

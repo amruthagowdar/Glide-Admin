@@ -35,41 +35,7 @@ export const Notifications: React.FC = () => {
     },
   });
 
-  const notifications: Notification[] = data?.data?.data || [
-    {
-      id: 'n1',
-      userId: 'u1',
-      title: 'Low Wallet Escrow Alert',
-      message: 'Vendor Metro City Cabs wallet balance dipped below ₹5,000 threshold (₹4,200).',
-      type: 'ALERT',
-      isRead: false,
-      relatedEntity: 'WALLET',
-      relatedId: 'w3',
-      createdAt: '2026-11-22T09:00:00Z',
-    },
-    {
-      id: 'n2',
-      userId: 'u1',
-      title: 'Failed Banking Payout',
-      message: 'Disbursement of ₹1,980 for driver Mohammed Rafi failed due to invalid bank IFSC code.',
-      type: 'ERROR',
-      isRead: false,
-      relatedEntity: 'PAYOUT',
-      relatedId: 'pout_3',
-      createdAt: '2026-11-20T14:05:00Z',
-    },
-    {
-      id: 'n3',
-      userId: 'u1',
-      title: 'High-Value Trip Booked',
-      message: 'Outstation booking TRP-10022 created by Blue Dart Fleet Partners for ₹5,200.',
-      type: 'INFO',
-      isRead: true,
-      relatedEntity: 'TRIP',
-      relatedId: 't2',
-      createdAt: '2026-11-22T09:30:00Z',
-    },
-  ];
+  const notifications: Notification[] = data?.data?.data || [];
 
   const getIcon = (type: string) => {
     switch (type) {

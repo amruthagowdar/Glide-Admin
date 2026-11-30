@@ -22,10 +22,9 @@ export const Customers: React.FC = () => {
   // Queries
   const { data, isLoading } = useQuery({
     queryKey: ['admin-customers', search, page],
-    queryQueryFn: () => adminApi.getCustomers({ search, page, limit: 15 }),
     queryFn: async () => {
       const res = await adminApi.getCustomers({ search, page, limit: 15 });
-      return res.data?.data || [];
+      return (res.data?.data || []) as Customer[];
     },
   });
 
@@ -182,12 +181,7 @@ export const Customers: React.FC = () => {
       <DataTable
         columns={columns}
         data={data || []}
-        isLoading={isLoading}
-        pagination={{
-          page,
-          totalPages: Math.ceil((data?.length || 0) / 15) || 1,
-          onPageChange: setPage,
-        }}
+        loading={isLoading}
         emptyMessage="No customer accounts found matching your query."
       />
 
@@ -196,7 +190,6 @@ export const Customers: React.FC = () => {
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
         title={customerDetail?.name || 'Customer Account Details'}
-        subtitle={`Member since ${customerDetail ? formatDate(customerDetail.createdAt) : ''}`}
       >
         {isLoadingDetail ? (
           <div className="p-8 text-center text-slate-400">Loading full account telemetry...</div>
@@ -204,24 +197,24 @@ export const Customers: React.FC = () => {
           <div className="p-6 space-y-6">
             {/* Quick Metrics */}
             <div className="grid grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700/60">
-                <span className="text-xs text-slate-400 font-semibold uppercase tracking-wider">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider">
                   Total Bookings
                 </span>
-                <p className="text-2xl font-bold text-white mt-1">
+                <p className="text-2xl font-bold text-slate-900 mt-1">
                   {customerDetail.totalRides || customerDetail.trips?.length || 0}
                 </p>
               </div>
-              <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700/60">
-                <span className="text-xs text-slate-400 font-semibold uppercase tracking-wider">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider">
                   Account Status
                 </span>
                 <p className="mt-1">
                   <span
                     className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                       customerDetail.isActive
-                        ? 'bg-emerald-500/10 text-emerald-400'
-                        : 'bg-red-500/10 text-red-400'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : 'bg-red-50 text-red-700 border border-red-200'
                     }`}
                   >
                     {customerDetail.isActive ? 'Active' : 'Suspended'}
@@ -231,19 +224,19 @@ export const Customers: React.FC = () => {
             </div>
 
             {/* Contact Details */}
-            <div className="p-4 rounded-xl bg-slate-800/40 border border-slate-700/40 space-y-3">
-              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                 Contact Information
               </h3>
               <div className="text-sm space-y-1.5">
-                <p className="text-slate-300">
-                  <span className="text-slate-400">Phone:</span> {customerDetail.phone}
+                <p className="text-slate-700">
+                  <span className="text-slate-500">Phone:</span> {customerDetail.phone}
                 </p>
-                <p className="text-slate-300">
-                  <span className="text-slate-400">Email:</span> {customerDetail.email}
+                <p className="text-slate-700">
+                  <span className="text-slate-500">Email:</span> {customerDetail.email}
                 </p>
-                <p className="text-slate-300">
-                  <span className="text-slate-400">Customer ID:</span>{' '}
+                <p className="text-slate-700">
+                  <span className="text-slate-500">Customer ID:</span>{' '}
                   <span className="font-mono text-xs">{customerDetail.id}</span>
                 </p>
               </div>
@@ -251,7 +244,7 @@ export const Customers: React.FC = () => {
 
             {/* Bookings History */}
             <div className="space-y-3">
-              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+              <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                 Recent Bookings ({customerDetail.trips?.length || 0})
               </h3>
               {customerDetail.trips && customerDetail.trips.length > 0 ? (
@@ -259,12 +252,12 @@ export const Customers: React.FC = () => {
                   {customerDetail.trips.map((t) => (
                     <div
                       key={t.id}
-                      className="p-3 rounded-lg bg-slate-800/60 border border-slate-700/50 flex items-center justify-between"
+                      className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between"
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-white text-sm">{t.tripNo}</span>
-                          <span className="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-300">
+                          <span className="font-semibold text-slate-900 text-sm">{t.tripNo}</span>
+                          <span className="text-xs px-2 py-0.5 rounded bg-slate-200 text-slate-700">
                             {t.serviceType}
                           </span>
                         </div>
@@ -334,7 +327,7 @@ export const Customers: React.FC = () => {
             ? `Are you sure you want to suspend ${customerToToggle?.name}? They will be unable to log in or book rides.`
             : `Are you sure you want to activate ${customerToToggle?.name}?`
         }
-        confirmText={customerToToggle?.isActive ? 'Suspend Account' : 'Activate'}
+        confirmLabel={customerToToggle?.isActive ? 'Suspend Account' : 'Activate'}
         variant={customerToToggle?.isActive ? 'danger' : 'info'}
       />
     </div>

@@ -26,60 +26,8 @@ export const Payments: React.FC = () => {
       }),
   });
 
-  const payments: Payment[] = data?.data?.data || [
-    {
-      id: 'pay_1',
-      tripId: 't1',
-      tripNo: 'TRP-10021',
-      amount: 1850,
-      gateway: 'RAZORPAY',
-      gatewayOrderId: 'order_Nu129841890',
-      gatewayPaymentId: 'pay_Klx910482093',
-      status: 'PAID',
-      webhookVerified: true,
-      createdAt: '2026-11-22T08:05:00Z',
-      updatedAt: '2026-11-22T08:05:30Z',
-    },
-    {
-      id: 'pay_2',
-      tripId: 't2',
-      tripNo: 'TRP-10022',
-      amount: 5200,
-      gateway: 'VENDOR_WALLET',
-      gatewayOrderId: 'tx_wallet_998124',
-      status: 'PAID',
-      webhookVerified: true,
-      createdAt: '2026-11-22T09:31:00Z',
-      updatedAt: '2026-11-22T09:31:05Z',
-    },
-    {
-      id: 'pay_3',
-      tripId: 't3',
-      tripNo: 'TRP-10023',
-      amount: 3100,
-      gateway: 'RAZORPAY',
-      gatewayOrderId: 'order_Op829104882',
-      gatewayPaymentId: 'pay_Mno81920381',
-      status: 'PAID',
-      webhookVerified: true,
-      createdAt: '2026-11-22T11:02:00Z',
-      updatedAt: '2026-11-22T11:02:15Z',
-    },
-    {
-      id: 'pay_4',
-      tripId: 't4',
-      tripNo: 'TRP-10019',
-      amount: 1200,
-      gateway: 'RAZORPAY',
-      gatewayOrderId: 'order_Fail918231',
-      status: 'FAILED',
-      webhookVerified: false,
-      createdAt: '2026-11-21T18:20:00Z',
-      updatedAt: '2026-11-21T18:22:00Z',
-    },
-  ];
-
-  const total = data?.data?.total || payments.length;
+  const payments: Payment[] = data?.data?.data || [];
+  const total = data?.data?.total || 0;
   const totalPages = data?.data?.totalPages || 1;
 
   const columns: Column<Payment>[] = [
