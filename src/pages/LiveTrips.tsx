@@ -217,6 +217,38 @@ export const LiveTrips: React.FC = () => {
         </div>
       </div>
 
+      {/* Live Interactive Map View */}
+      <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+            <Navigation size={14} className="text-blue-600" />
+            Live Fleet & Trip Map
+          </p>
+          <span className="text-xs text-slate-500">
+            {displayTrips.length} active {displayTrips.length === 1 ? 'trip' : 'trips'}
+          </span>
+        </div>
+        {displayTrips.length > 0 ? (
+          <div className="[&>div]:h-[460px]">
+            <RouteMap
+              pickup={displayTrips[0].pickup}
+              drop={displayTrips[0].drop}
+            />
+          </div>
+        ) : (
+          <div className="h-[460px] rounded-xl overflow-hidden border border-slate-200 relative">
+            <iframe
+              title="Live Fleet Map"
+              className="w-full h-full border-0"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=77.45%2C12.85%2C77.75%2C13.10&layer=mapnik"
+            />
+            <div className="absolute bottom-3 left-3 bg-white/95 backdrop-blur px-3 py-1.5 rounded-lg border border-slate-200 shadow-xs text-xs font-semibold text-slate-700">
+              0 active trips · Waiting for live dispatch
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Search and Table */}
       <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 space-y-4">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3">

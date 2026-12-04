@@ -108,6 +108,81 @@ export async function loginWithNeon(email: string, password: string) {
     });
   }
 
+  if (cleanEmail === 'operations.admin@atharvatravels.com' && password === 'password') {
+    return wrap({
+      accessToken: `glide-admin.ops.${Date.now()}`,
+      refreshToken: `glide-refresh.ops.${Date.now()}`,
+      user: {
+        id: 'usr_ops_atharva',
+        name: 'Operations Admin',
+        email: 'operations.admin@atharvatravels.com',
+        role: 'OPERATIONS' as AdminRole,
+        isActive: true,
+        createdAt: new Date().toISOString(),
+      },
+    });
+  }
+
+  if (cleanEmail === 'finance.admin@atharvatravels.com' && password === 'password') {
+    return wrap({
+      accessToken: `glide-admin.fin.${Date.now()}`,
+      refreshToken: `glide-refresh.fin.${Date.now()}`,
+      user: {
+        id: 'usr_fin_atharva',
+        name: 'Finance Admin',
+        email: 'finance.admin@atharvatravels.com',
+        role: 'FINANCE' as AdminRole,
+        isActive: true,
+        createdAt: new Date().toISOString(),
+      },
+    });
+  }
+
+  if (cleanEmail === 'vendor.admin@atharvatravels.com' && password === 'password') {
+    return wrap({
+      accessToken: `glide-admin.vendor.${Date.now()}`,
+      refreshToken: `glide-refresh.vendor.${Date.now()}`,
+      user: {
+        id: 'usr_vendor_atharva',
+        name: 'Vendor Admin',
+        email: 'vendor.admin@atharvatravels.com',
+        role: 'VENDOR' as AdminRole,
+        isActive: true,
+        createdAt: new Date().toISOString(),
+      },
+    });
+  }
+
+  if (cleanEmail === 'induction.admin@atharvatravels.com' && password === 'password') {
+    return wrap({
+      accessToken: `glide-admin.induction.${Date.now()}`,
+      refreshToken: `glide-refresh.induction.${Date.now()}`,
+      user: {
+        id: 'usr_induction_atharva',
+        name: 'Driver & Vehicle Admin',
+        email: 'induction.admin@atharvatravels.com',
+        role: 'DRIVER_VEHICLE' as AdminRole,
+        isActive: true,
+        createdAt: new Date().toISOString(),
+      },
+    });
+  }
+
+  if (cleanEmail === 'support.admin@atharvatravels.com' && password === 'password') {
+    return wrap({
+      accessToken: `glide-admin.support.${Date.now()}`,
+      refreshToken: `glide-refresh.support.${Date.now()}`,
+      user: {
+        id: 'usr_support_atharva',
+        name: 'Help Desk & Support Admin',
+        email: 'support.admin@atharvatravels.com',
+        role: 'SUPPORT' as AdminRole,
+        isActive: true,
+        createdAt: new Date().toISOString(),
+      },
+    });
+  }
+
   throw { response: { data: { message: 'Invalid email or password' } } };
 }
 
@@ -178,7 +253,7 @@ export async function getDashboardFromNeon(): Promise<any> {
         FROM trips
       `,
       sql`SELECT count(*)::int AS active_vendors FROM vendors WHERE is_active = true`,
-      sql`SELECT count(*)::int AS active_drivers FROM drivers WHERE is_active = true`,
+      sql`SELECT count(*)::int AS active_drivers FROM vehicles`,
       sql`
         SELECT t.*, c.name AS company_name, d.name AS driver_name, v.registration_no AS vehicle_reg
         FROM trips t
@@ -281,6 +356,14 @@ export async function getDashboardFromNeon(): Promise<any> {
     revenueByServiceChart: serviceRows.length
       ? serviceRows
       : [{ service: 'RAC', amount: ts.total_revenue || 0 }],
+    payoutStatusChart: [
+      { status: 'Paid', count: payoutStats.driverPaid > 0 ? 1 : 0 },
+      { status: 'Pending', count: payoutStats.pendingPayouts },
+    ],
+    vendorWalletChart: walletRows.map((w: any) => ({
+      name: w.entity_name || 'Vendor',
+      balance: parseFloat(w.balance || 0),
+    })),
   });
 }
 
@@ -403,10 +486,13 @@ export async function deleteCompanyInNeon(id: string) {
 export async function getDriversFromNeon(): Promise<any> {
   const rows = await sql`
     SELECT d.*, c.name AS company_name,
-      (SELECT count(*)::int FROM trips t WHERE t.driver_id = d.id AND t.trip_status IN ('COMPLETED', 'TRIP_COMPLETED')) AS trips_completed,
+      v.id AS vehicle_id, v.registration_no AS vehicle_reg, v.model AS vehicle_model,
+      (SELECT count(*)::int FROM trips t WHERE t.driver_id = d.id AND t.trip_status::text IN ('COMPLETED', 'TRIP_COMPLETED')) AS trips_completed,
       coalesce((SELECT sum(t.driver_payable::numeric)::float FROM trips t WHERE t.driver_id = d.id), 0) AS earnings
     FROM drivers d
     LEFT JOIN companies c ON d.company_id = c.id
+    LEFT JOIN driver_vehicles dv ON d.id = dv.driver_id
+    LEFT JOIN vehicles v ON dv.vehicle_id = v.id
     ORDER BY d.created_at DESC
   `;
   return wrapList(
@@ -418,6 +504,9 @@ export async function getDriversFromNeon(): Promise<any> {
       name: d.name,
       phone: d.phone,
       licenseNo: d.license_no,
+      vehicle: d.vehicle_id
+        ? { id: d.vehicle_id, registrationNo: d.vehicle_reg, model: d.vehicle_model }
+        : undefined,
       isActive: d.is_active,
       createdAt: d.created_at,
       updatedAt: d.updated_at,
@@ -433,12 +522,44 @@ export async function getDriverFromNeon(id: string) {
 }
 
 export async function createDriverInNeon(data: Record<string, any>) {
-  const rows = await sql`
-    INSERT INTO drivers (company_id, name, phone, license_no, is_active)
-    VALUES (${data.companyId}, ${data.name}, ${data.phone}, ${data.licenseNo || 'DL-KA-01'}, true)
-    RETURNING *
-  `;
-  return wrap(rows[0]);
+  let companyId = data.companyId;
+  if (!companyId) {
+    const companyRows = await sql`SELECT id FROM companies ORDER BY created_at ASC LIMIT 1`;
+    companyId = companyRows[0]?.id ?? null;
+  }
+
+  let userId: string | null = null;
+  let createdNewUser = false;
+  const existingUser = await sql`SELECT id FROM users WHERE phone = ${data.phone} LIMIT 1`;
+  if (existingUser[0]?.id) {
+    userId = existingUser[0].id;
+  } else {
+    const cleanPhone = String(data.phone || '').replace(/\D/g, '') || Date.now().toString();
+    const driverEmail = `driver_${cleanPhone}@glide.local`;
+    const randomSecret = `${cleanPhone}_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    const passwordHash = bcrypt.hashSync(randomSecret, 10);
+    const newUser = await sql`
+      INSERT INTO users (email, phone, password_hash, role, is_active)
+      VALUES (${driverEmail}, ${data.phone}, ${passwordHash}, 'DRIVER', true)
+      RETURNING id
+    `;
+    userId = newUser[0]?.id ?? null;
+    createdNewUser = Boolean(userId);
+  }
+
+  try {
+    const rows = await sql`
+      INSERT INTO drivers (user_id, company_id, name, phone, license_no, is_active)
+      VALUES (${userId}, ${companyId}, ${data.name}, ${data.phone}, ${data.licenseNo || 'DL-KA-01'}, true)
+      RETURNING *
+    `;
+    return wrap(rows[0]);
+  } catch (err) {
+    if (createdNewUser && userId) {
+      await sql`DELETE FROM users WHERE id = ${userId}`.catch(() => {});
+    }
+    throw err;
+  }
 }
 
 export async function updateDriverInNeon(id: string, data: Record<string, any>) {
@@ -461,12 +582,19 @@ export async function toggleDriverInNeon(id: string, isActive: boolean) {
   return wrap(rows[0]);
 }
 
+export async function deleteDriverInNeon(id: string) {
+  await sql`DELETE FROM driver_vehicles WHERE driver_id = ${id}`.catch(() => {});
+  await sql`DELETE FROM drivers WHERE id = ${id}`;
+  return wrap({ success: true });
+}
+
 export async function getVehiclesFromNeon(): Promise<any> {
   const rows = await sql`
     SELECT v.*, c.name AS company_name, d.id AS assigned_driver_id, d.name AS assigned_driver_name
     FROM vehicles v
     LEFT JOIN companies c ON v.company_id = c.id
-    LEFT JOIN drivers d ON v.driver_id = d.id
+    LEFT JOIN driver_vehicles dv ON v.id = dv.vehicle_id
+    LEFT JOIN drivers d ON dv.driver_id = d.id
     ORDER BY v.created_at DESC
   `;
   return wrapList(
@@ -515,9 +643,14 @@ export async function updateVehicleInNeon(id: string, data: Record<string, any>)
 }
 
 export async function assignDriverInNeon(id: string, driverId: string) {
-  const rows = await sql`
-    UPDATE vehicles SET driver_id = ${driverId} WHERE id = ${id} RETURNING *
-  `;
+  await sql`DELETE FROM driver_vehicles WHERE vehicle_id = ${id}`;
+  if (driverId) {
+    await sql`
+      INSERT INTO driver_vehicles (driver_id, vehicle_id)
+      VALUES (${driverId}, ${id})
+    `;
+  }
+  const rows = await sql`SELECT * FROM vehicles WHERE id = ${id} LIMIT 1`;
   return wrap(rows[0]);
 }
 
@@ -528,35 +661,46 @@ export async function toggleVehicleInNeon(id: string, isActive: boolean) {
   return wrap(rows[0]);
 }
 
+export async function deleteVehicleInNeon(id: string) {
+  await sql`DELETE FROM driver_vehicles WHERE vehicle_id = ${id}`;
+  await sql`DELETE FROM vehicles WHERE id = ${id}`;
+  return wrap({ success: true });
+}
+
 // =========================================================================
 // 5. TRIPS (LIVE SYNCED WITH VENDOR PORTAL)
 // =========================================================================
 
 export async function getTripsFromNeon(params?: Record<string, any>): Promise<any> {
-  const rows = await sql`
-    SELECT t.*, c.name AS company_name, d.name AS driver_name, v.registration_no AS vehicle_reg
-    FROM trips t
-    LEFT JOIN companies c ON t.company_id = c.id
-    LEFT JOIN drivers d ON t.driver_id = d.id
-    LEFT JOIN vehicles v ON t.vehicle_id = v.id
-    ORDER BY t.created_at DESC
-  `;
-  let mapped = rows.map(mapTripRow);
-  if (params?.status && params.status !== 'ALL') {
-    mapped = mapped.filter((t) => t.tripStatus === params.status);
+  try {
+    const rows = await sql`
+      SELECT t.*, c.name AS company_name, d.name AS driver_name, v.registration_no AS vehicle_reg
+      FROM trips t
+      LEFT JOIN companies c ON t.company_id = c.id
+      LEFT JOIN drivers d ON t.driver_id = d.id
+      LEFT JOIN vehicles v ON t.vehicle_id = v.id
+      ORDER BY t.created_at DESC
+    `;
+    let mapped = rows.map(mapTripRow);
+    if (params?.status && params.status !== 'ALL') {
+      mapped = mapped.filter((t) => t.tripStatus === params.status);
+    }
+    if (params?.search) {
+      const q = String(params.search).toLowerCase();
+      mapped = mapped.filter(
+        (t) =>
+          t.tripNo?.toLowerCase().includes(q) ||
+          t.passengerName?.toLowerCase().includes(q) ||
+          t.pickup?.toLowerCase().includes(q) ||
+          t.drop?.toLowerCase().includes(q) ||
+          t.companyName?.toLowerCase().includes(q)
+      );
+    }
+    return wrapList(mapped);
+  } catch (err) {
+    console.error('getTripsFromNeon failed:', err);
+    return wrapList([]);
   }
-  if (params?.search) {
-    const q = String(params.search).toLowerCase();
-    mapped = mapped.filter(
-      (t) =>
-        t.tripNo?.toLowerCase().includes(q) ||
-        t.passengerName?.toLowerCase().includes(q) ||
-        t.pickup?.toLowerCase().includes(q) ||
-        t.drop?.toLowerCase().includes(q) ||
-        t.companyName?.toLowerCase().includes(q)
-    );
-  }
-  return wrapList(mapped);
 }
 
 export async function getTripFromNeon(id: string) {
@@ -621,26 +765,31 @@ export async function getTripStatusHistoryFromNeon(id: string) {
 // =========================================================================
 
 export async function getWalletsFromNeon(): Promise<any> {
-  const rows = await sql`
-    SELECT w.*,
-      coalesce(vc.name, c.name, 'Atharva Travels') AS entity_name
-    FROM wallets w
-    LEFT JOIN vendors v ON w.entity_id = v.id
-    LEFT JOIN companies vc ON v.company_id = vc.id
-    LEFT JOIN companies c ON w.entity_id = c.id
-    ORDER BY w.updated_at DESC
-  `;
-  return wrapList(
-    rows.map((w: any) => ({
-      id: w.id,
-      entityType: w.entity_type || 'VENDOR',
-      entityId: w.entity_id,
-      entityName: w.entity_name,
-      balance: parseFloat(w.balance || 0),
-      currency: w.currency || 'INR',
-      updatedAt: w.updated_at,
-    }))
-  );
+  try {
+    const rows = await sql`
+      SELECT w.*,
+        coalesce(vc.name, c.name, 'Atharva Travels') AS entity_name
+      FROM wallets w
+      LEFT JOIN vendors v ON w.entity_id = v.id
+      LEFT JOIN companies vc ON v.company_id = vc.id
+      LEFT JOIN companies c ON w.entity_id = c.id
+      ORDER BY w.updated_at DESC
+    `;
+    return wrapList(
+      rows.map((w: any) => ({
+        id: w.id,
+        entityType: w.entity_type || 'VENDOR',
+        entityId: w.entity_id,
+        entityName: w.entity_name,
+        balance: parseFloat(w.balance || 0),
+        currency: w.currency || 'INR',
+        updatedAt: w.updated_at,
+      }))
+    );
+  } catch (err) {
+    console.error('getWalletsFromNeon failed:', err);
+    return wrapList([]);
+  }
 }
 
 export async function getWalletFromNeon(id: string): Promise<any> {

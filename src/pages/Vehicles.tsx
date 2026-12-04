@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { adminApi } from '../lib/api';
 import { DataTable, Column } from '../components/ui/DataTable';
@@ -7,10 +8,11 @@ import { SearchBar } from '../components/ui/SearchBar';
 import { Modal } from '../components/ui/Modal';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { Vehicle } from '../types';
-import { Plus, Car, UserCheck, Edit, Check, Ban } from 'lucide-react';
+import { Plus, Car, UserCheck, Edit, Check, Ban, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export const Vehicles: React.FC = () => {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -20,6 +22,19 @@ export const Vehicles: React.FC = () => {
   const [assignTarget, setAssignTarget] = useState<Vehicle | null>(null);
   const [selectedDriverId, setSelectedDriverId] = useState('');
   const [toggleTarget, setToggleTarget] = useState<Vehicle | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Vehicle | null>(null);
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => adminApi.deleteVehicle(id),
+    onSuccess: () => {
+      toast.success('Vehicle deleted');
+      queryClient.invalidateQueries({ queryKey: ['vehicles'] });
+      setDeleteTarget(null);
+    },
+    onError: () => {
+      toast.error('Failed to delete vehicle');
+    },
+  });
 
   const [formData, setFormData] = useState({
     registrationNo: '',
@@ -145,15 +160,6 @@ export const Vehicles: React.FC = () => {
       render: (v) => <span className="font-medium text-slate-700">{v.capacity} Seater</span>,
     },
     {
-      key: 'company',
-      header: 'Company',
-      render: (v) => (
-        <span className="text-xs text-slate-700 font-medium">
-          {v.companyName || v.companyId}
-        </span>
-      ),
-    },
-    {
       key: 'driver',
       header: 'Assigned Driver',
       render: (v) =>
@@ -187,7 +193,7 @@ export const Vehicles: React.FC = () => {
             <UserCheck size={16} />
           </button>
           <button
-            onClick={() => handleOpenEdit(v)}
+            onClick={() => navigate('/vehicles/register', { state: { vehicle: v } })}
             className="p-1.5 rounded hover:bg-slate-100 text-slate-500 hover:text-amber-600"
             title="Edit Vehicle"
           >
@@ -201,6 +207,13 @@ export const Vehicles: React.FC = () => {
             title={v.isActive ? 'Deactivate' : 'Activate'}
           >
             {v.isActive ? <Ban size={16} /> : <Check size={16} />}
+          </button>
+          <button
+            onClick={() => setDeleteTarget(v)}
+            className="p-1.5 rounded hover:bg-slate-100 text-slate-400 hover:text-red-600"
+            title="Delete Vehicle"
+          >
+            <Trash2 size={16} />
           </button>
         </div>
       ),
@@ -217,10 +230,7 @@ export const Vehicles: React.FC = () => {
           </p>
         </div>
         <button
-          onClick={() => {
-            resetForm();
-            setIsAddOpen(true);
-          }}
+          onClick={() => navigate('/vehicles/register')}
           className="btn-primary"
         >
           <Plus size={16} />
@@ -383,7 +393,7 @@ export const Vehicles: React.FC = () => {
               disabled={assignDriverMutation.isPending}
               className="btn-primary"
             >
-              Confirm Assignment
+              Link
             </button>
           </>
         }
@@ -431,6 +441,16 @@ export const Vehicles: React.FC = () => {
         } vehicle ${toggleTarget?.registrationNo}?`}
         variant={toggleTarget?.isActive ? 'danger' : 'info'}
         loading={toggleMutation.isPending}
+      />
+      <ConfirmDialog
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}
+        title="Delete Vehicle"
+        message={`Permanently delete vehicle ${deleteTarget?.registrationNo}? This cannot be undone.`}
+        confirmLabel="Delete"
+        variant="danger"
+        loading={deleteMutation.isPending}
       />
     </div>
   );

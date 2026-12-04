@@ -35,10 +35,14 @@ import {
 } from 'recharts';
 import { DashboardStats, Trip, Payment } from '../types';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import { getRoleConfig } from '../lib/roles';
 
 const COLORS = ['#0f172a', '#f59e0b', '#10b981', '#3b82f6', '#ef4444', '#8b5cf6'];
 
 export const Dashboard: React.FC = () => {
+  const { user } = useAuth();
+  const canViewFinance = getRoleConfig(user?.role).canApproveFinance;
   const { data, isLoading } = useQuery<{ data: DashboardStats }>({
     queryKey: ['adminDashboard'],
     queryFn: () => adminApi.getDashboard(),
@@ -93,10 +97,18 @@ export const Dashboard: React.FC = () => {
             Real-time platform operations and financial insights
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <Link to="/trips" className="btn-primary">
+        <div className="flex items-center gap-3 flex-wrap">
+          <Link to="/livetrips" className="btn-primary">
             <Route size={16} />
             View Live Trips
+          </Link>
+          <Link to="/bookings" className="btn-primary">
+            <Clock size={16} />
+            Upcoming Trips
+          </Link>
+          <Link to="/trips?status=PENDING" className="btn-primary">
+            <Route size={16} />
+            Reservations
           </Link>
         </div>
       </div>
@@ -131,9 +143,9 @@ export const Dashboard: React.FC = () => {
           loading={isLoading}
         />
         <KPICard
-          title="Active Drivers"
+          title="Active Vehicles"
           value={formatNumber(stats.activeDrivers)}
-          change="On-duty drivers"
+          change="On-duty vehicles"
           changeType="neutral"
           icon={<Users size={20} />}
           accentColor="#3b82f6"
@@ -141,37 +153,37 @@ export const Dashboard: React.FC = () => {
         />
       </div>
 
-      {/* Customer Mobility Operations Row */}
+      {/* Vendor Mobility Operations Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KPICard
-          title="Total Registered Customers"
-          value={formatNumber(custMetrics.totalCustomers)}
-          change={`${custMetrics.activeCustomers} currently active`}
+          title="Total Registered Vendors"
+          value={formatNumber(stats.activeVendors)}
+          change={`${stats.activeVendors} currently active`}
           changeType="positive"
           icon={<UserCheck size={20} />}
           accentColor="#0ea5e9"
-          loading={isLoadingCustomerMetrics}
+          loading={isLoading}
         />
         <KPICard
-          title="Customer Ride Bookings"
-          value={formatNumber(custMetrics.totalCustomerBookings)}
-          change="Prepaid consumer rides"
+          title="Vendor Ride Bookings"
+          value={formatNumber(stats.totalTrips)}
+          change="Prepaid vendor rides"
           changeType="positive"
           icon={<Route size={20} />}
           accentColor="#8b5cf6"
-          loading={isLoadingCustomerMetrics}
+          loading={isLoading}
         />
         <KPICard
-          title="Customer Direct Revenue"
-          value={formatCurrency(custMetrics.customerRevenue)}
+          title="Vendor Direct Revenue"
+          value={formatCurrency(stats.totalRevenue)}
           change="Razorpay verified collections"
           changeType="positive"
           icon={<IndianRupee size={20} />}
           accentColor="#10b981"
-          loading={isLoadingCustomerMetrics}
+          loading={isLoading}
         />
         <KPICard
-          title="Customer Refunds"
+          title="Vendor Refunds"
           value={formatCurrency(custMetrics.totalRefundAmount)}
           change={`${custMetrics.totalRefunds} refunds audited`}
           changeType="neutral"
@@ -181,8 +193,9 @@ export const Dashboard: React.FC = () => {
         />
       </div>
 
-      {/* Financial Summary Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Financial Summary Row (Finance & Super Admin only) */}
+      {canViewFinance && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="card p-4 flex items-center gap-3 bg-gradient-to-br from-amber-50 to-white border-amber-200">
           <div className="p-2.5 rounded-lg bg-amber-500 text-white">
             <Percent size={18} />
@@ -239,9 +252,10 @@ export const Dashboard: React.FC = () => {
           </div>
         </div>
       </div>
+      )}
 
       {/* Low Wallet Balance Alert Bar if any */}
-      {stats.lowBalanceWallets && stats.lowBalanceWallets.length > 0 && (
+      {canViewFinance && stats.lowBalanceWallets && stats.lowBalanceWallets.length > 0 && (
         <div className="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg shadow-sm">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -342,8 +356,10 @@ export const Dashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Payout Status Distribution */}
-        <div className="card p-5">
+        {/* Payout Status Distribution & Vendor Wallet Balances (Finance & Super Admin only) */}
+        {canViewFinance && (
+          <>
+          <div className="card p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="section-title">Payout Status Breakdown</h3>
@@ -363,7 +379,7 @@ export const Dashboard: React.FC = () => {
                   dataKey="count"
                   nameKey="status"
                 >
-                  {stats.payoutStatusChart.map((_, index) => (
+                  {(stats.payoutStatusChart || []).map((_, index) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
@@ -430,6 +446,8 @@ export const Dashboard: React.FC = () => {
             </ResponsiveContainer>
           </div>
         </div>
+          </>
+        )}
       </div>
 
       {/* Recent Trips & Recent Payments Grid */}
@@ -461,7 +479,7 @@ export const Dashboard: React.FC = () => {
               </thead>
               <tbody className="divide-y divide-border text-sm">
                 {(stats.recentTrips || []).length > 0 ? (
-                  stats.recentTrips.map((trip: any) => (
+                  (stats.recentTrips || []).map((trip: any) => (
                     <tr key={trip.id} className="hover:bg-slate-50">
                       <td className="py-2.5 font-medium text-slate-800">{trip.tripNo || trip.id}</td>
                       <td className="py-2.5">
@@ -489,7 +507,8 @@ export const Dashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Recent Payments */}
+        {/* Recent Payments (Finance & Super Admin only) */}
+        {canViewFinance && (
         <div className="card p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
@@ -516,7 +535,7 @@ export const Dashboard: React.FC = () => {
               </thead>
               <tbody className="divide-y divide-border text-sm">
                 {(stats.recentPayments || []).length > 0 ? (
-                  stats.recentPayments.map((pay: any) => (
+                  (stats.recentPayments || []).map((pay: any) => (
                     <tr key={pay.id} className="hover:bg-slate-50">
                       <td className="py-2.5 font-medium text-slate-800">{pay.tripNo || pay.id}</td>
                       <td className="py-2.5 text-xs text-slate-500 font-mono">{pay.gateway}</td>
@@ -539,6 +558,7 @@ export const Dashboard: React.FC = () => {
             </table>
           </div>
         </div>
+        )}
       </div>
     </div>
   );

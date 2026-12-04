@@ -87,6 +87,7 @@ export const adminApi = {
     neonAdmin.updateDriverInNeon(id, data),
   toggleDriver: (id: string, isActive: boolean) =>
     neonAdmin.toggleDriverInNeon(id, isActive),
+  deleteDriver: (id: string) => neonAdmin.deleteDriverInNeon(id),
 
   // Vehicles
   getVehicles: (_params?: Record<string, unknown>) =>
@@ -100,6 +101,7 @@ export const adminApi = {
     neonAdmin.assignDriverInNeon(id, driverId),
   toggleVehicle: (id: string, isActive: boolean) =>
     neonAdmin.toggleVehicleInNeon(id, isActive),
+  deleteVehicle: (id: string) => neonAdmin.deleteVehicleInNeon(id),
 
   // Trips
   getTrips: (params?: Record<string, unknown>) =>
